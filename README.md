@@ -164,3 +164,21 @@ aws agent-toolkit add-skill --skill-name aws-amplify
 - [AWS Amplify Gen 2 Documentation](https://docs.amplify.aws/nextjs/how-amplify-works/concepts/)
 
 ※ 本文は上記の情報を要約・言い換えたものです(Content was rephrased for compliance with licensing restrictions)。
+
+---
+
+## 検証用アプリ(Amplify Gen 2 対応テトリス)
+
+このブランチ(`Amplify-Gen2`)には、Gen 2 構成の React 製テトリスが入っています。
+
+```bash
+npm install
+npm run dev          # ローカルで遊ぶ(バックエンドなしでも動作)
+npm test             # ゲームロジックのテスト
+npx ampx sandbox     # Gen 2 のサンドボックスを作成。amplify_outputs.json が生成され、ログインとスコア保存が有効になる
+```
+
+- `amplify/auth/resource.ts`: メールアドレスでのログイン(Cognito)
+- `amplify/data/resource.ts`: `Score` モデル(本人が読み書き、ログイン済みユーザー全員がランキングを参照)
+- `src/tetris.ts`: ゲームロジック。`src/App.tsx`: 画面
+- `amplify.yml`: Amplify Hosting 用のビルド設定(Gen 2 の標準形)

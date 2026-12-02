@@ -1,0 +1,27 @@
+:root { font-family: system-ui, sans-serif; color: #eee; background: #14161c; }
+body { margin: 0; }
+.app { max-width: 720px; margin: 0 auto; padding: 16px; }
+h1 small { font-size: 0.5em; color: #9aa; font-weight: normal; }
+.layout { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.board {
+  position: relative; display: grid; gap: 1px; padding: 2px;
+  width: 300px; aspect-ratio: 1 / 2; background: #222; border: 2px solid #556;
+}
+.cell { display: block; background: #1b1e26; aspect-ratio: 1; border-radius: 2px; }
+.cell.ghost { background: transparent; outline: 1px dashed #667; outline-offset: -2px; }
+.overlay {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: rgba(0, 0, 0, 0.6); font-size: 1.6rem; font-weight: bold;
+}
+aside { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 12px; }
+.panel { background: #1f232d; padding: 12px; border-radius: 8px; }
+.panel p { margin: 4px 0; }
+.panel h3 { margin: 0 0 8px; }
+.panel ol { padding-left: 20px; margin: 0 0 8px; }
+.panel button { margin: 6px 6px 0 0; padding: 6px 12px; cursor: pointer; }
+.keys { font-size: 0.85rem; color: #bbc; }
+.hint { font-size: 0.85rem; color: #bbc; }
+.error { color: #f77; font-size: 0.8rem; word-break: break-all; }
+.next { display: inline-block; min-height: 40px; }
+.next-row { display: flex; }
+.next .cell { width: 18px; height: 18px; margin: 1px; }

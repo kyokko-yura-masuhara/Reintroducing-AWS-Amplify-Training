@@ -1,5 +1,7 @@
 {
   "name": "reintroducing-aws-amplify-training-gen3",
+  // ブラウザ側でルーティングするため、該当ファイルがないパスには index.html を返す
+  "spa_fallback": "/index.html",
   "env": {
     "production": {},
     "preview": {}

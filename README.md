@@ -167,18 +167,17 @@ aws agent-toolkit add-skill --skill-name aws-amplify
 
 ---
 
-## 検証用アプリ(Amplify Gen 2 対応テトリス)
+## 検証用アプリ(Amplify Hosting 用テトリス)
 
-このブランチ(`Amplify-Gen2`)には、Gen 2 構成の React 製テトリスが入っています。
+このブランチ(`Amplify-Gen2`)には、従来の Amplify Hosting(Gen 2 世代のコンソール)で配信する React 製テトリスが入っています。バックエンドは使わず、フロントエンドの Hosting だけを検証します。CDK のブートストラップは不要です。
 
 ```bash
 npm install
-npm run dev          # ローカルで遊ぶ(バックエンドなしでも動作)
-npm test             # ゲームロジックのテスト
-npx ampx sandbox     # Gen 2 のサンドボックスを作成。amplify_outputs.json が生成され、ログインとスコア保存が有効になる
+npm run dev    # ローカルで起動
+npm test       # ゲームロジックのテスト
+npm run build  # dist/ に出力
 ```
 
-- `amplify/auth/resource.ts`: メールアドレスでのログイン(Cognito)
-- `amplify/data/resource.ts`: `Score` モデル(本人が読み書き、ログイン済みユーザー全員がランキングを参照)
 - `src/tetris.ts`: ゲームロジック。`src/App.tsx`: 画面
-- `amplify.yml`: Amplify Hosting 用のビルド設定(Gen 2 の標準形)
+- `amplify.yml`: Amplify Hosting 用のビルド設定(Node.js 22 でビルドし、`dist/` を配信)
+- アプリの作成とブランチの接続は Amplify コンソールで行います

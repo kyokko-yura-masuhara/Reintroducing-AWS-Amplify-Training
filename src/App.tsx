@@ -1,9 +1,8 @@
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import {
   COLS, ROWS, PIECE_TYPES, cellValue, createGame, drop, ghostY, hardDrop, move, rotatePiece,
   tickInterval, type GameState, type PieceType,
 } from './tetris';
-import Leaderboard from './Leaderboard';
 
 type Action =
   | { type: 'tick' }
@@ -70,19 +69,12 @@ function NextPreview({ type }: { type: PieceType }) {
 export default function App() {
   const [state, dispatch] = useReducer(reducer, undefined, createGame);
   const [paused, setPaused] = useState(false);
-  const [lastResult, setLastResult] = useState<{ score: number; lines: number; level: number } | null>(null);
-  const stateRef = useRef(state);
-  stateRef.current = state;
 
   useEffect(() => {
     if (paused || state.over) return;
     const id = setInterval(() => dispatch({ type: 'tick' }), tickInterval(state.level));
     return () => clearInterval(id);
   }, [paused, state.over, state.level]);
-
-  useEffect(() => {
-    if (state.over) setLastResult({ score: state.score, lines: state.lines, level: state.level });
-  }, [state.over]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -109,7 +101,7 @@ export default function App() {
 
   return (
     <main className="app">
-      <h1>Tetris <small>on Amplify Gen 2</small></h1>
+      <h1>Tetris <small>on Amplify Hosting</small></h1>
       <div className="layout">
         <div
           className="board"
@@ -148,7 +140,6 @@ export default function App() {
             <p>↓ ソフトドロップ / Space ハードドロップ</p>
             <p>P 一時停止</p>
           </div>
-          <Leaderboard lastResult={lastResult} />
         </aside>
       </div>
     </main>

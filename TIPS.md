@@ -47,7 +47,49 @@ aws amplifygen3 deploy --app reintroducing-aws-amplify-training-gen3   # preview
 - Git 接続のデプロイは production に入ります。preview に入るのは CLI からのデプロイです。
 - Gen 2 で同じことをするには、確認用のブランチを作って push する必要があります。
 
-## 4. 反映までの速さ
+## 4. Gen 3 のデプロイは不変のスナップショット
+
+Gen 3 では、デプロイのたびに専用の URL が付きます。過去のデプロイも、その URL で当時の内容のまま配信され続けます。
+
+```
+https://<デプロイID>--<アプリ名>.amplify.app
+```
+
+| | Gen 2 | Gen 3 |
+| --- | --- | --- |
+| URL | ブランチ単位(`https://<ブランチ>.<アプリID>.amplifyapp.com`) | 環境単位の URL に加えて、デプロイごとの URL |
+| 過去の版を見る | 見られない。ブランチの URL は最新のビルドだけを配信する | デプロイごとの URL で、いつでも見られる |
+| 環境の URL が配信する版 | 最新のビルド | `ACTIVE` のデプロイ |
+
+### 検証結果
+
+`aws amplifygen3 deployment list` で一覧を取得し、各デプロイの URL に curl でアクセスしました。
+
+| デプロイ ID | 環境 | 作成 | 中身 | `/` | `/play` |
+| --- | --- | --- | --- | --- | --- |
+| `twak9qihu7` | production | 11:54 | 最初の版(元の色) | 200 | 404 |
+| `qd7eepwy2y` | preview | 13:06 | パステル色(CLI から) | 200 | 404 |
+| `9wb0fk0yyk` | production | 13:09 | パステル色(push) | 200 | 404 |
+| `6zcdcrcpbp` | preview | 13:19 | 画面遷移あり(CLI から) | 200 | 404 |
+| `07hh4k77ax` | production | 13:22 | 画面遷移あり(push) | 200 | 404 |
+| `pvv83sxj28`(ACTIVE) | production | 13:26 | `spa_fallback` あり | 200 | 200 |
+
+- 11:54 の最初の版は、production が 3 回更新されたあとも、元の色のまま配信されていました。
+- **`amplify.jsonc` のルーティング設定(`spa_fallback`)も、スナップショットに含まれます。** `spa_fallback` を追加した `pvv83sxj28` だけが `/play` で 200 を返し、それより前のデプロイは 404 のままでした。
+- 失敗したデプロイ(`FAILED`)には URL が付かず、アクセスしても 404 でした。
+
+### 使いどころ
+
+- 修正の前と後を、URL を並べて見比べられる。
+- レビューや報告で「この版」を URL で正確に指定できる。
+- 問題が起きたとき、過去の版が実際にどう動いていたかを確認できる。`aws amplifygen3 rollback` で前のデプロイに戻せる(未検証)。
+
+### 注意
+
+- 過去のデプロイの URL も公開されたままです。誤って公開した内容を「上書きして消す」ことはできません。見せたくない場合は、環境のアクセス制御(`access-control`)を検討してください。
+- 過去のデプロイがいつまで残るかの保持期間は確認していません。
+
+## 5. 反映までの速さ
 
 | 操作 | Gen 2 | Gen 3 |
 | --- | --- | --- |
@@ -59,7 +101,7 @@ aws amplifygen3 deploy --app reintroducing-aws-amplify-training-gen3   # preview
 - Gen 2 は、ジョブの開始から終了までの時間です。push からジョブ開始までの時間は計っていません。
 - 小さな静的サイトでの値です。依存パッケージが多いアプリや SSR のアプリでは、もっと時間がかかります。
 
-## 5. SPA のリロードで 404 になる問題(フォールバック)
+## 6. SPA のリロードで 404 になる問題(フォールバック)
 
 React Router などでブラウザ側の画面遷移をすると、`/play` のような URL でリロードしたときに、サーバーにそのファイルがないため 404 になります。
 
@@ -110,7 +152,7 @@ aws amplify update-app --app-id <アプリID> --custom-rules file://rules.json
 
 `npm run dev` や `vite preview` には SPA フォールバックが標準で入っているので、手元ではどのパスも 200 になります。404 はデプロイして初めて出ます。
 
-## 6. Gen 3 のキャッシュ
+## 7. Gen 3 のキャッシュ
 
 Gen 3 の HTML と JS には、`cache-control: public, max-age=3, s-maxage=31536000, stale-while-revalidate=31536000` が付いていました。
 
@@ -120,7 +162,7 @@ Gen 3 の HTML と JS には、`cache-control: public, max-age=3, s-maxage=31536
 
 Gen 2 のキャッシュヘッダーは確認していません。
 
-## 7. Gen 2 でバックエンドを使うと CDK のブートストラップが必要
+## 8. Gen 2 でバックエンドを使うと CDK のブートストラップが必要
 
 - Gen 2 でバックエンド(`amplify/` フォルダー、`npx ampx pipeline-deploy`)を入れると、デプロイの前に CDK のブートストラップ(`CDKToolkit` スタック)が必要になります。
 - Hosting だけなら不要です。`amplify/` フォルダーと `amplify.yml` の `backend` フェーズを外せば、ブートストラップは走りません。
@@ -128,7 +170,7 @@ Gen 2 のキャッシュヘッダーは確認していません。
 - `CDKToolkit` はリージョン内で共有されるスタックなので、壊れると同じアカウントの他の CDK や Gen 2 のデプロイにも影響します。
 - Gen 3 の Hosting では CDK を使わないので、この問題は起きません。
 
-## 8. CLI のメモ
+## 9. CLI のメモ
 
 ### パスキー(MFA)必須のアカウントで CLI を使う
 
@@ -161,6 +203,7 @@ aws amplifygen3 logs get --app <アプリ名> --env production --log-type access
 ## 未確認のこと
 
 - Gen 3 のロールバック(`aws amplifygen3 rollback`)
+- 過去のデプロイの保持期間と、デプロイごとの URL へのアクセス制御のかかり方
 - Gen 3 のバックエンド(PostgreSQL、Better Auth、Data API)
 - Gen 2 のキャッシュヘッダーと、push からビルド開始までの時間
 - 画面での見た目と操作(確認は主に curl で行いました)

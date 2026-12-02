@@ -25,7 +25,7 @@ function reducer(state: GameState, action: Action): GameState {
   }
 }
 
-const COLORS = ['', '#00bcd4', '#fdd835', '#9c27b0', '#4caf50', '#f44336', '#3f51b5', '#ff9800'];
+const COLORS = ['', '#a0e7ff', '#fff3a0', '#e0b0ff', '#b8f2b0', '#ffb3b3', '#b3c6ff', '#ffd1a3'];
 
 function render(state: GameState) {
   const cells = state.board.map((row) => [...row]);
